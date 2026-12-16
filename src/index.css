@@ -1,3 +1,234 @@
-* {
-  font-family: "YouTube Sans Dark", sans-serif;
+:root {
+  --bar-height: 72px;
+  --side: clamp(0.75rem, 2vw, 1.5rem);
+}
+body {
+  min-height: 100vh;
+  background-color: black;
+  color: white;
+}
+:focus-visible {
+  outline: 3px solid #6ea8fe;
+  outline-offset: 2px;
+}
+main a,
+.categories a {
+  color: white;
+  text-decoration: none;
+}
+main a:not(.btn):hover {
+  text-decoration: underline;
+}
+.soft,
+main a.soft {
+  margin: 0;
+  color: #aaa;
+}
+ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Top bar */
+.navbar-top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  height: var(--bar-height);
+  padding: 0 var(--side);
+  background-color: black;
+}
+.navbar-top form {
+  max-width: 44rem;
+  margin: 0 auto;
+}
+
+/* Categories: a row you can scroll, or a sidebar on wide screens */
+.categories ul {
+  display: flex;
+  gap: 0.25rem;
+  overflow-x: auto;
+  /* Room for the focus outline */
+  padding: 0.4rem var(--side);
+  scrollbar-width: none;
+}
+.categories a {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 50rem;
+  white-space: nowrap;
+}
+.categories a:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+.categories a.active {
+  font-weight: bold;
+  background-color: #dc3545;
+}
+main {
+  min-width: 0;
+  padding: 0.75rem var(--side) 2rem;
+}
+.heading {
+  margin-bottom: 1rem;
+  font-size: 1.6rem;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 1200px) {
+  .layout {
+    display: grid;
+    grid-template-columns: 15rem 1fr;
+    align-items: start;
+  }
+  .categories {
+    position: sticky;
+    top: var(--bar-height);
+    max-height: calc(100vh - var(--bar-height));
+    overflow-y: auto;
+  }
+  .categories ul {
+    flex-direction: column;
+  }
+  .categories a {
+    border-radius: 0.5rem;
+  }
+}
+
+/* Cards */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+  gap: 1.5rem 1rem;
+}
+.video-card {
+  font-size: 0.85rem;
+}
+.video-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  margin-bottom: 0.5rem;
+  border-radius: 0.75rem;
+  object-fit: cover;
+  background-color: #222;
+}
+.video-card h2,
+.channel-card h2 {
+  margin-bottom: 0.2rem;
+  font-size: 0.95rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.video-card h2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.channel-card {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  height: 100%;
+  text-align: center;
+}
+.channel-card img,
+.channel-header img {
+  width: 6.5rem;
+  height: 6.5rem;
+  margin-bottom: 0.75rem;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #222;
+}
+
+/* Video page */
+.video-page iframe {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.75rem;
+  background-color: #111;
+}
+.video-page h1 {
+  margin: 0.9rem 0 0.4rem;
+  font-size: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.video-page aside {
+  margin-top: 2rem;
+}
+.video-page aside .heading {
+  font-size: 1.1rem;
+}
+@media (min-width: 992px) {
+  .video-page {
+    display: grid;
+    grid-template-columns: 1fr 17rem;
+    gap: 1.5rem;
+    align-items: start;
+  }
+  .video-page aside {
+    margin-top: 0;
+  }
+}
+
+/* Channel page */
+.channel-background {
+  height: clamp(7rem, 20vw, 12.5rem);
+  border-radius: 0.75rem;
+  background-image: linear-gradient(
+    to top,
+    #fcc5e4 0%,
+    #fda34b 15%,
+    #ff7882 35%,
+    #c8699e 52%,
+    #7046aa 71%,
+    #0c1db8 87%,
+    #020f75 100%
+  );
+}
+.channel-header {
+  margin: -3.25rem 0 2rem;
+  text-align: center;
+}
+.channel-header h1 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.message {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 4rem 0;
+  text-align: center;
+}
+.message h1 {
+  font-size: 1.6rem;
+  overflow-wrap: anywhere;
+}
+.message p {
+  margin: 1rem 0 1.5rem;
+  color: #aaa;
+}
+.loading {
+  display: grid;
+  place-items: center;
+  min-height: 50vh;
+}
+.footer {
+  padding: 1.5rem var(--side);
+  border-top: 1px solid #333;
+  font-size: 0.85rem;
+  text-align: center;
+  color: #aaa;
+}
+.footer a {
+  color: #ea868f;
 }

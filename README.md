@@ -2,43 +2,69 @@
 
 ![YouTube Clone](./thumbnail.png)
 
-## Description
+An unofficial YouTube clone, built with React for practice. It is not connected to YouTube or Google.
 
-The fully responsive YouTube Clone application built with React.js, the YouTube API, Axios, and Bootstrap aims to replicate the core functionality and user experience of YouTube while providing a seamless and intuitive interface for users to discover, watch, and engage with videos.
+**Live demo:** https://you-tube-clone-orcin.vercel.app
 
 ## Features
 
-- Home Page: Displays a curated list of popular and trending videos, similar to the YouTube homepage. Users can browse and click on videos to watch them.
-- Search Functionality: Users can enter search queries to find videos, channels, and playlists. The application sends the query to the YouTube API and displays the search results.
-- Video Player: Allows users to watch videos within the application. The video player supports features such as playback controls, full-screen mode, volume control, and video quality selection.
-- Video Recommendations: Based on the user's viewing history and preferences, the application provides personalized video recommendations in a sidebar or at the end of videos.
-- Channel Pages: Users can explore individual channels, view channel details, and watch videos uploaded by specific channels. It may also display information about the channel's subscribers and playlists.
-- Responsive Design: The application is designed to adapt to different screen sizes and devices, ensuring an optimal viewing experience across desktops, tablets, and mobile phones.
+- Popular videos, plus categories such as Music, Gaming and News
+- Search for videos and channels
+- Video pages with a player and more videos from the same channel
+- Channel pages with the latest uploads
+- Clear messages when something isn't found or the daily limit is reached
+- Works on phones, tablets and computers, and with a keyboard
 
 ## Technologies Used
 
-- [YouTube API](https://developers.google.com/youtube/registering_an_application): Used for integrating YouTube video content and functionality into applications.
-- [Axios](https://axios-http.com/): A popular HTTP client for making API requests.
-- [Bootstrap](https://getbootstrap.com/): A front-end framework that simplifies web design and development with pre-built components and responsive design features.
+- [React](https://react.dev/) and [React Router](https://reactrouter.com/)
+- [Vite](https://vite.dev/)
+- [Bootstrap](https://getbootstrap.com/) and Bootstrap Icons
+- [YouTube Data API](https://developers.google.com/youtube/v3), through a Vercel function
 
 ## Getting Started
 
-To run the Stack Overflow Clone locally, follow these steps:
+You need Node.js 22 or newer.
 
-1. Clone the repository to your local machine:
+1. Clone the repository and install the packages:
 
    ```bash
    git clone https://github.com/Mukesh-Sharma400/YouTube-Clone.git
-   ```
-
-2. Install all dependencies by navigating to the project's root directory and running the following command:
-
-   ```bash
+   cd YouTube-Clone
    npm install
    ```
 
-3. Start the project by running the following command into the project's root directory:
+2. Get a free YouTube API key:
+
+   1. Open the [Google Cloud console](https://console.cloud.google.com/) and create a project.
+   2. Turn on the [YouTube Data API v3](https://console.cloud.google.com/apis/library/youtube.googleapis.com) for it.
+   3. Go to **APIs & Services > Credentials** and create an API key.
+   4. Under **API restrictions**, allow only the YouTube Data API v3. Leave the website restrictions off, because the key is used by the server.
+
+3. Copy `.env.example` to `.env` and add the key. Git ignores `.env`, so the key stays on your computer.
+
+4. Start the app:
 
    ```bash
-   npm start
+   npm run dev
    ```
+
+Other commands: `npm run build`, `npm run preview` and `npm run lint`.
+
+## Putting it online with Vercel
+
+Add an environment variable named `YOUTUBE_API_KEY` in the project's settings on Vercel, for both Production and Preview, then deploy again.
+
+## How it works
+
+The browser never sees the key. It asks `api/youtube.js`, which runs on the server and asks YouTube.
+
+Google gives each project a free daily allowance. A search uses 100 times more of it than opening a video or a channel, so there is room for roughly 100 new searches a day. Vercel saves each answer for 6 hours to make that last longer.
+
+| File                | What it does                              |
+| ------------------- | ----------------------------------------- |
+| `api/youtube.js`    | Asks YouTube for videos, with the key     |
+| `src/pages`         | One file for each page                    |
+| `src/components`    | The parts shared by the pages             |
+| `src/useYouTube.js` | Loads data from `api/youtube.js`          |
+| `src/categories.js` | The list of categories                    |

@@ -1,40 +1,46 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import small_logo from "../assets/small_logo.png";
+import { Link, useNavigate, useSearchParams } from "react-router";
 import logo from "../assets/logo.png";
-import { SearchBar } from "./";
+import smallLogo from "../assets/small_logo.png";
 
-const Navbar = () => {
+export default function Navbar() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const currentSearch = searchParams.get("q") ?? "";
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    const q = new FormData(event.currentTarget).get("q").trim();
+    if (q) navigate(`/search?${new URLSearchParams({ q })}`);
+  }
+
   return (
-    <div
-      className="container-fluid fixed-top bg-black"
-      style={{ zIndex: "999999999999999999999999999" }}
-    >
-      <header className="d-flex flex-wrap align-items-center justify-content-between py-3">
-        <div className="col-2 col-md-3">
-          <Link
-            to="/"
-            className="d-inline-flex link-body-emphasis text-decoration-none align-middle"
-          >
-            <img
-              src={logo}
-              className="img-fluid rounded-3 logo"
-              alt="YouTube"
-            />
-            <img
-              src={small_logo}
-              className="img-fluid rounded-3 small_logo"
-              alt="YouTube"
-            />
-          </Link>
-        </div>
-        <div className="nav col-9 col-sm-8 col-md-6 justify-content-center">
-          <SearchBar />
-        </div>
-        <div className="col-md-3 text-end"></div>
-      </header>
-    </div>
+    <header className="navbar-top">
+      <Link to="/" aria-label="YouTube Clone home">
+        <picture>
+          <source media="(max-width: 575px)" srcSet={smallLogo} />
+          <img src={logo} alt="" height="40" />
+        </picture>
+      </Link>
+      <form role="search" className="input-group" onSubmit={handleSubmit}>
+        {/* The key fills the box again when you go back to an older search */}
+        <input
+          key={currentSearch}
+          type="search"
+          name="q"
+          defaultValue={currentSearch}
+          maxLength={100}
+          className="form-control rounded-start-pill bg-black"
+          placeholder="Search"
+          aria-label="Search videos and channels"
+        />
+        <button
+          type="submit"
+          className="btn btn-secondary rounded-end-pill px-3"
+          aria-label="Search"
+        >
+          <i className="bi bi-search" aria-hidden="true" />
+        </button>
+      </form>
+    </header>
   );
-};
-
-export default Navbar;
+}
