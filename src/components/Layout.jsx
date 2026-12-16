@@ -25,7 +25,7 @@ export default function Layout() {
       </div>
       <footer className="footer">
         Unofficial practice project by{" "}
-        <a href="https://mukesh-sharma.netlify.app">Mukesh Sharma</a>. Not
+        <a href="https://mukesh-sharma.vercel.app/">Mukesh Sharma</a>. Not
         connected to YouTube or Google.
       </footer>
       <ScrollRestoration />
