@@ -1,52 +1,22 @@
-import React from "react";
-import { Link } from "react-router-dom";
-import {
-  demoThumbnailUrl,
-  demoVideoTitle,
-  demoChannelUrl,
-  demoChannelTitle,
-} from "../utils/constants";
+import { Link } from "react-router";
+import { formatDate, formatShortNumber } from "../format";
 
-const VideoCard = ({
-  video: {
-    id: { videoId },
-    snippet,
-  },
-}) => {
+export default function VideoCard({ video }) {
+  const facts = [
+    video.views !== null && `${formatShortNumber(video.views)} views`,
+    formatDate(video.publishedAt),
+  ].filter(Boolean);
+
   return (
-    <div
-      className="m-auto card border-0 bg-black"
-      style={{ width: "15rem" }}
-      key={videoId}
-    >
-      <Link to={videoId ? `/video/${videoId}` : `/video/cV2gBU6hKfY`}>
-        <img
-          className="card-img rounded-3 mb-1"
-          src={snippet?.thumbnails?.high?.url || demoThumbnailUrl}
-          alt={snippet?.title}
-        />
+    <article className="video-card">
+      <Link to={`/video/${video.id}`}>
+        <img src={video.picture} alt="" loading="lazy" />
+        <h2>{video.title}</h2>
       </Link>
-      <Link
-        className="text-white text-decoration-none bg-black"
-        to={videoId ? `/video/${videoId}` : `/video/cV2gBU6hKfY`}
-      >
-        <p className="video-title mb-0">
-          {snippet?.title.slice(0, 60) || demoVideoTitle.slice(0, 60)}
-        </p>
+      <Link to={`/channel/${video.channelId}`} className="soft">
+        {video.channelTitle}
       </Link>
-      <Link
-        className="text-white-50 text-decoration-none"
-        to={
-          snippet?.channelId ? `/channel/${snippet?.channelId}` : demoChannelUrl
-        }
-      >
-        <p className="video-channel mb-0">
-          {snippet?.channelTitle || demoChannelTitle}{" "}
-          <i className="bi bi-check-circle-fill"></i>
-        </p>
-      </Link>
-    </div>
+      <p className="soft">{facts.join(" · ")}</p>
+    </article>
   );
-};
-
-export default VideoCard;
+}
