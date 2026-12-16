@@ -68,3 +68,7 @@ Google gives each project a free daily allowance. A search uses 100 times more o
 | `src/components`    | The parts shared by the pages             |
 | `src/useYouTube.js` | Loads data from `api/youtube.js`          |
 | `src/categories.js` | The list of categories                    |
+
+## Author
+
+Designed and developed by [Mukesh Sharma](https://mukesh-sharma.vercel.app/).
