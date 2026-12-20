@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="color-scheme" content="dark light" />
     <meta
       name="description"
       content="An unofficial YouTube clone built with React for practice. Browse, search and watch videos."
@@ -11,6 +11,15 @@
     <meta name="author" content="Mukesh Sharma" />
     <link rel="author" href="https://mukesh-sharma.vercel.app/" />
     <link rel="icon" href="/small_logo.png" type="image/png" />
+    <script>
+      // Before anything is drawn, so that the other theme never flashes
+      try {
+        const theme = localStorage.getItem("theme");
+        if (theme) document.documentElement.style.colorScheme = theme;
+      } catch {
+        // Storage can be turned off
+      }
+    </script>
   </head>
   <body>
     <noscript>You need to enable JavaScript to run this app.</noscript>

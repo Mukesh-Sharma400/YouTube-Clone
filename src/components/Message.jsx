@@ -23,9 +23,10 @@ export default function Message({ title, text }) {
   return (
     <div className="message" role="status">
       <title>{`${title} – YouTube Clone`}</title>
+      <i className="bi bi-camera-video-off" aria-hidden="true" />
       <h1>{title}</h1>
       <p>{text}</p>
-      <Link to="/" className="btn btn-danger">
+      <Link to="/" className="button">
         Go to the home page
       </Link>
     </div>

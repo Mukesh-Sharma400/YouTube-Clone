@@ -48,77 +48,133 @@ async function callYouTube(path, params) {
   throw new ApiError(502, "youtube-error");
 }
 
-// Search results arrive with codes such as &amp; in their text
-const decode = (text = "") =>
-  text
-    .replaceAll("&quot;", '"')
-    .replaceAll("&#39;", "'")
-    .replaceAll("&lt;", "<")
-    .replaceAll("&gt;", ">")
-    .replaceAll("&amp;", "&");
-
 const getPicture = ({ thumbnails } = {}) =>
   (thumbnails?.high ?? thumbnails?.medium ?? thumbnails?.default)?.url ?? null;
+
+const getLargePicture = ({ thumbnails } = {}) =>
+  thumbnails?.maxres?.url ?? getPicture({ thumbnails });
 
 // YouTube leaves a number out when the owner has hidden it
 const getNumber = (value) => (value === undefined ? null : Number(value));
 
-const toVideo = ({ id, snippet, statistics }) => ({
+// Turns "PT1H2M3S" into 3723. Live videos have no length.
+function getSeconds(duration = "") {
+  const [, days, hours, minutes, seconds] =
+    duration.match(/^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/) ??
+    [];
+  const total =
+    ((Number(days ?? 0) * 24 + Number(hours ?? 0)) * 60 +
+      Number(minutes ?? 0)) *
+      60 +
+    Number(seconds ?? 0);
+  return total || null;
+}
+
+// Lists only show the start of a description
+const shorten = (text = "") => text.slice(0, 240).replace(/\s+/g, " ").trim();
+
+const toVideo = ({ id, snippet, statistics, contentDetails }, channel) => ({
   type: "video",
   id,
   title: snippet.title,
+  description: shorten(snippet.description),
   channelId: snippet.channelId,
   channelTitle: snippet.channelTitle,
+  channelPicture: channel?.picture ?? null,
   picture: getPicture(snippet),
+  largePicture: getLargePicture(snippet),
   publishedAt: snippet.publishedAt,
+  // "live", "upcoming" or "none"
+  broadcast: snippet.liveBroadcastContent ?? "none",
+  seconds: getSeconds(contentDetails?.duration),
   views: getNumber(statistics?.viewCount),
   likes: getNumber(statistics?.likeCount),
 });
 
-const toChannel = ({ id, snippet, statistics }) => ({
+const toChannel = ({ id, snippet, statistics, brandingSettings }) => ({
   type: "channel",
   id,
   title: snippet.title,
+  description: shorten(snippet.description),
+  handle: snippet.customUrl ?? null,
   picture: getPicture(snippet),
+  banner: brandingSettings?.image?.bannerExternalUrl ?? null,
+  videoCount: getNumber(statistics?.videoCount),
   subscribers: statistics?.hiddenSubscriberCount
     ? null
     : getNumber(statistics?.subscriberCount),
 });
 
+// Asks for up to 50 at once, for 1 unit. Gives a Map from each id to its item.
+async function getByIds(path, part, ids) {
+  const unique = [...new Set(ids)];
+  if (unique.length === 0) return new Map();
+  const items = await callYouTube(path, {
+    part,
+    id: unique.join(),
+    maxResults: 50,
+  });
+  return new Map(items.map((item) => [item.id, item]));
+}
+
+const VIDEO_PARTS = "snippet,statistics,contentDetails";
+const CHANNEL_PARTS = "snippet,statistics,brandingSettings";
+
+async function getChannels(ids) {
+  const items = await getByIds("channels", CHANNEL_PARTS, ids);
+  return new Map([...items].map(([id, item]) => [id, toChannel(item)]));
+}
+
+const getRawVideos = (ids) => getByIds("videos", VIDEO_PARTS, ids);
+
+// Adds the picture of each video's channel
+async function addChannels(items) {
+  const channels = await getChannels(
+    items.map(({ snippet }) => snippet.channelId)
+  );
+  return items.map((item) =>
+    toVideo(item, channels.get(item.snippet.channelId))
+  );
+}
+
+// A search only gives ids and titles, so the rest is asked for separately
 async function search(params) {
-  const items = await callYouTube("search", {
-    part: "snippet",
+  const found = await callYouTube("search", {
+    part: "id",
     maxResults: 24,
     regionCode: REGION,
     ...params,
   });
-  return items
-    .filter(({ id }) => id.videoId || id.channelId)
-    .map(({ id, snippet }) => {
-      const text = {
-        ...snippet,
-        title: decode(snippet.title),
-        channelTitle: decode(snippet.channelTitle),
-      };
-      return id.videoId
-        ? toVideo({ id: id.videoId, snippet: text })
-        : toChannel({ id: id.channelId, snippet: text });
-    });
+  const ids = found.map(({ id }) => id);
+  const videos = await getRawVideos(
+    ids.filter(({ videoId }) => videoId).map(({ videoId }) => videoId)
+  );
+  const channels = await getChannels([
+    ...ids.filter(({ channelId }) => channelId).map((id) => id.channelId),
+    ...[...videos.values()].map(({ snippet }) => snippet.channelId),
+  ]);
+  return ids
+    .map(({ videoId, channelId }) => {
+      if (!videoId) return channels.get(channelId);
+      const video = videos.get(videoId);
+      return video && toVideo(video, channels.get(video.snippet.channelId));
+    })
+    .filter(Boolean); // some may have been removed since
 }
 
 // Every channel has a playlist of its uploads, with UU in place of UC in its id
-async function getUploads(channelId) {
+async function getUploads(channel) {
   try {
     const items = await callYouTube("playlistItems", {
-      part: "snippet",
+      part: "contentDetails",
       maxResults: 24,
-      playlistId: channelId.replace(/^UC/, "UU"),
+      playlistId: channel.id.replace(/^UC/, "UU"),
     });
-    return items
-      .filter(({ snippet }) => snippet.videoOwnerChannelId) // not private or deleted
-      .map(({ snippet }) =>
-        toVideo({ id: snippet.resourceId.videoId, snippet })
-      );
+    // Private and deleted videos are missing from the answer
+    const videos = await getRawVideos(
+      items.map(({ contentDetails }) => contentDetails.videoId)
+    );
+    return [...videos.values()].map((item) => toVideo(item, channel));
   } catch (error) {
     if (error.code === "not-found") return []; // the channel has no videos
     throw error;
@@ -127,20 +183,21 @@ async function getUploads(channelId) {
 
 async function getPopular(name) {
   const category = POPULAR_LISTS[name];
+  let items;
   try {
-    const items = await callYouTube("videos", {
-      part: "snippet,statistics",
+    items = await callYouTube("videos", {
+      part: VIDEO_PARTS,
       chart: "mostPopular",
-      maxResults: 24,
+      maxResults: 25,
       regionCode: REGION,
       ...(category && { videoCategoryId: category }),
     });
-    return items.map(toVideo);
   } catch (error) {
     // YouTube doesn't have a list for every category in every country
     if (error.code !== "not-found" || !category) throw error;
     return search({ type: "video", q: name });
   }
+  return addChannels(items);
 }
 
 async function getCategory(name) {
@@ -161,26 +218,23 @@ async function getSearch(text) {
 
 async function getVideo(id) {
   if (!/^[\w-]{11}$/.test(id)) throw new ApiError(404, "not-found");
-  const [item] = await callYouTube("videos", {
-    part: "snippet,statistics",
-    id,
-  });
+  const item = (await getRawVideos([id])).get(id);
   if (!item) throw new ApiError(404, "not-found");
-  const uploads = await getUploads(item.snippet.channelId);
+  const { channelId, description = "" } = item.snippet;
+  const channel = (await getChannels([channelId])).get(channelId) ?? null;
+  const uploads = channel ? await getUploads(channel) : [];
   return {
-    video: toVideo(item),
+    video: { ...toVideo(item, channel), description },
+    channel,
     items: uploads.filter((video) => video.id !== id),
   };
 }
 
 async function getChannel(id) {
   if (!/^UC[\w-]{22}$/.test(id)) throw new ApiError(404, "not-found");
-  const [item] = await callYouTube("channels", {
-    part: "snippet,statistics",
-    id,
-  });
-  if (!item) throw new ApiError(404, "not-found");
-  return { channel: toChannel(item), items: await getUploads(id) };
+  const channel = (await getChannels([id])).get(id);
+  if (!channel) throw new ApiError(404, "not-found");
+  return { channel, items: await getUploads(channel) };
 }
 
 const requests = {

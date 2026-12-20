@@ -26,5 +26,10 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "YOUTUBE_");
   process.env.YOUTUBE_API_KEY ??= env.YOUTUBE_API_KEY;
 
-  return { plugins: [react(), localApi()] };
+  return {
+    plugins: [react(), localApi()],
+    // Keeps light-dark() as it is. The version for older browsers ignores the
+    // theme button.
+    build: { cssTarget: ["chrome123", "firefox120", "safari17.5"] },
+  };
 });
