@@ -1,5 +1,5 @@
 import { Navigate, useParams, useSearchParams } from "react-router";
-import Grid from "../components/Grid";
+import VideoList from "../components/VideoList";
 import Loading from "../components/Loading";
 import Message, { ErrorMessage } from "../components/Message";
 import { useYouTube } from "../useYouTube";
@@ -33,10 +33,12 @@ function Results({ q }) {
   return (
     <>
       <title>{`${q} – YouTube Clone`}</title>
-      <h1 className="heading">
-        <span className="text-danger">Results for</span> {q}
-      </h1>
-      {data ? <Grid items={data.items} /> : <Loading />}
+      <h1 className="heading">Results for “{q}”</h1>
+      {data ? (
+        <VideoList items={data.items} layout="rows" />
+      ) : (
+        <Loading layout="rows" />
+      )}
     </>
   );
 }

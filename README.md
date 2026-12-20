@@ -9,9 +9,10 @@ An unofficial YouTube clone, built with React for practice. It is not connected 
 ## Features
 
 - Popular videos, plus categories such as Music, Gaming and News
+- Dark and light themes, and a sidebar that folds away
 - Search for videos and channels
-- Video pages with a player and more videos from the same channel
-- Channel pages with the latest uploads
+- Video pages with a player, the description and more videos from the same channel
+- Channel pages with the banner and the latest uploads
 - Clear messages when something isn't found or the daily limit is reached
 - Works on phones, tablets and computers, and with a keyboard
 
@@ -19,7 +20,7 @@ An unofficial YouTube clone, built with React for practice. It is not connected 
 
 - [React](https://react.dev/) and [React Router](https://reactrouter.com/)
 - [Vite](https://vite.dev/)
-- [Bootstrap](https://getbootstrap.com/) and Bootstrap Icons
+- [Bootstrap Icons](https://icons.getbootstrap.com/) and plain CSS
 - [YouTube Data API](https://developers.google.com/youtube/v3), through a Vercel function
 
 ## Getting Started
@@ -49,7 +50,7 @@ You need Node.js 22 or newer.
    npm run dev
    ```
 
-Other commands: `npm run build`, `npm run preview` and `npm run lint`.
+Other commands: `npm run build`, `npm run preview`, `npm run lint` and `npm test`.
 
 ## Putting it online with Vercel
 
@@ -59,15 +60,15 @@ Add an environment variable named `YOUTUBE_API_KEY` in the project's settings on
 
 The browser never sees the key. It asks `api/youtube.js`, which runs on the server and asks YouTube.
 
-Google gives each project a free daily allowance. A search uses 100 times more of it than opening a video or a channel, so there is room for roughly 100 new searches a day. Vercel saves each answer for 6 hours to make that last longer.
+Google gives each project a free daily allowance. A search uses about 100 units of the 10,000, and opening a video or a channel uses 5 or fewer, so there is room for roughly 100 new searches a day. Vercel saves each answer for 6 hours to make that last longer.
 
-| File                | What it does                              |
-| ------------------- | ----------------------------------------- |
-| `api/youtube.js`    | Asks YouTube for videos, with the key     |
-| `src/pages`         | One file for each page                    |
-| `src/components`    | The parts shared by the pages             |
-| `src/useYouTube.js` | Loads data from `api/youtube.js`          |
-| `src/categories.js` | The list of categories                    |
+| File                | What it does                          |
+| ------------------- | ------------------------------------- |
+| `api/youtube.js`    | Asks YouTube for videos, with the key |
+| `src/pages`         | One file for each page                |
+| `src/components`    | The parts shared by the pages         |
+| `src/useYouTube.js` | Loads data from `api/youtube.js`      |
+| `src/categories.js` | The list of categories                |
 
 ## Author
 

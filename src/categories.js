@@ -12,4 +12,5 @@ export const categories = [
   { id: "fashion", name: "Fashion", icon: "bi-heart" },
 ];
 
-export const getCategoryPath = (id) => (id === "home" ? "/" : `/category/${id}`);
+export const getCategoryPath = (id) =>
+  id === "home" ? "/" : `/category/${id}`;
